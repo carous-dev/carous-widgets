@@ -302,9 +302,9 @@ Error generating stack: `+a.message+`
     border: 1px solid rgba(var(--vg-rgb-255-255-255), 0.35);
     background: rgba(var(--vg-rgb-10-12-16), 0.58);
     color: var(--vg-white);
-    height: 38px;
+    height: 44px;
     border-radius: 999px;
-    padding: 0 13px;
+    padding: 0 14px;
     font-family: var(--vg-font-sans);
     font-size: 13px;
     font-weight: var(--vg-font-weight-medium);
@@ -626,8 +626,8 @@ body.vehicle-lightbox-open {
     .vehicle-gallery-expand {
         top: 10px;
         right: 10px;
-        height: 34px;
-        padding: 0 11px;
+        height: 44px;
+        padding: 0 12px;
     }
     .vehicle-lightbox-counter {
         top: 12px;
@@ -656,9 +656,9 @@ body.vehicle-lightbox-open {
     .vehicle-gallery-expand {
         max-width: none;
         min-width: 0;
-        min-height: 0;
-        height: 30px;
-        padding: 0 8px;
+        min-height: 44px;
+        height: 44px;
+        padding: 0 10px;
         gap: 5px;
         font-size: 11px;
         top: 8px;
@@ -755,9 +755,9 @@ body.vehicle-lightbox-open {
 }
 
 .vehicle-gallery-card.is-template-thumbs .vehicle-gallery-thumb {
-    flex: 0 0 48px;
-    width: 48px;
-    height: auto;
+    flex: 0 0 56px;
+    width: 56px;
+    height: 44px;
     display: block;
     border: 1px solid rgba(var(--vg-rgb-255-255-255), 0.22);
     border-radius: 6px;
@@ -796,7 +796,7 @@ body.vehicle-lightbox-open {
 
 .vehicle-gallery-card.is-template-thumbs .vehicle-gallery-thumb img {
     width: 100%;
-    aspect-ratio: 16 / 10;
+    height: 100%;
     object-fit: cover;
     display: block;
 }
@@ -897,8 +897,9 @@ body.vehicle-lightbox-open {
     }
 
     .vehicle-gallery-card.is-template-thumbs .vehicle-gallery-thumb {
-        flex-basis: 40px;
-        width: 40px;
+        flex-basis: 52px;
+        width: 52px;
+        height: 44px;
         border-radius: 5px;
     }
 }

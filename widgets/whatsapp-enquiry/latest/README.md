@@ -1,94 +1,69 @@
-# WhatsApp Enquiry Widget
+# Carous Connect Widget
 
-Static browser bundle for script-tag integration.
+One contact button for a dealer website: live chat, WhatsApp, call back, test drives and part exchange. It took the place of the WhatsApp Enquiry widget at the same address, so websites that already load that script need no change.
 
-## Bundle
-
-```text
-/widgets/whatsapp-enquiry/latest/whatsapp-enquiry.js
-```
-
-Local test URL:
-
-```text
-http://widgets.carous.test/widgets/whatsapp-enquiry/latest/whatsapp-enquiry.js
-```
-
-## Basic Integration
+## Add It To A Website
 
 ```html
-<script
-  src="http://widgets.carous.test/widgets/whatsapp-enquiry/latest/whatsapp-enquiry.js"
-  data-dealer-name="Dealer Name"
-  data-phone-number="01234 567890"
-  data-whatsapp-number="447700900123"
-  data-lead-submit-url="/leads"
-  data-lead-owner="dealer-id"
-  defer
-></script>
+<script src="https://widgets.carous.co.uk/widgets/whatsapp-enquiry/latest/whatsapp-enquiry.js" data-dealer-client-id="DEALER-ID" defer></script>
 ```
 
-## Supported Data Attributes
+That is the whole setup. A script tag with `data-lead-owner="DEALER-ID"` works too.
 
-- `data-dealer-name`: Dealer display name.
-- `data-phone-number`: Public phone number shown in the widget.
-- `data-whatsapp-number`: WhatsApp number. UK local numbers are normalized to `44...`.
-- `data-lead-submit-url`: Optional endpoint for lead capture before opening WhatsApp.
-- `data-lead-owner`: Optional dealer/client identifier sent with lead payloads.
-- `data-support-timezone`: Optional timezone, defaults to `Europe/London`.
-- `data-support-hours`: Optional JSON weekly schedule.
-- `data-placement`: `bottom-right` or `bottom-left`.
-- `data-accent-color`, `data-surface-color`, `data-text-color`, `data-border-color`: Optional theme overrides.
+## Where Everything Comes From
 
-## Corner Rounding
+What the dealer chose in the DMS (Website > Contact widget) always wins. For the rest:
 
-The widget mounts into the host page DOM and reads the `--wa-radius-scale` CSS custom property (default `1` = rounded). Every "box" corner — panel, cards, chat bubbles, inputs, buttons, and the floating launcher — is `base × --wa-radius-scale`, so a flat-design host can square the whole widget with one line:
+| | First | Then |
+| --- | --- | --- |
+| Main colour | `data-accent-color` | `--color-primary`, `--primary`, `--accent-primary`, `--primary-red`, `--accent`, then the page's `theme-color` |
+| Background and text | `data-surface-color`, `data-text-color` | `--color-surface`, `--color-text` |
+| Font | The font of the page's `body` | |
+| Corners | `--wa-radius-scale` (1 = rounded, 0 = square) | |
+| Dealer name, phone, WhatsApp | `data-dealer-name`, `data-phone-number`, `data-whatsapp-number` | The dealer's profile |
+| Opening hours | The dealer's saved hours | `openingHoursSpecification` or `openingHours` in the page's structured data |
+| Privacy page | The first link on the page with "privacy" in its address | |
 
-```css
-:root {
-  --wa-radius-scale: 0; /* sharp corners to match a flat app */
-}
-```
+Text is darkened or lightened when it couldn't be read on those colours.
 
-Avatars, status dots, and the notification badge stay perfectly circular regardless of the scale.
+## The Older WhatsApp Widget
 
-## Page-Specific Vehicle Context
+`classic.js` in this folder is the WhatsApp Enquiry widget as it was. The script loads it, with the same `data-*` attributes, when:
 
-Vehicle detail pages can update the mounted widget without importing React package code:
+- there is no numeric dealer id on the script tag (the marketplace, Brand Studio previews)
+- `data-business-type="autoparts"` is set
+- the dealer isn't switched over yet, or our API can't be reached
+
+Dealers are switched over by the API, with `CONNECT_ROLLOUT` in its `.env`: a list of dealer ids, `all`, or `off` to put everybody back on the older widget within minutes. The attributes of the older widget are in `packages/whatsapp-enquiry/README.md`.
+
+## The Car On The Page
+
+Found by itself on Carous websites, and on any page with schema.org `Car` or `Vehicle` data. A page can also say it, the same way as before:
 
 ```html
 <script>
-  window.CarousWhatsAppEnquiry?.setSubject?.({
-    dealerName: "Dealer Name",
-    whatsappNumber: "447700900123",
-    pageTitle: document.title,
-    pageUrl: location.href,
-    defaultIntentId: "availability",
-    launcherLabel: "Vehicle enquiry",
-    panelTitle: "Vehicle enquiry",
-    panelDescription: "Ask about this vehicle, availability, finance, or part exchange.",
-    vehicle: {
-      label: "2022 Volkswagen Golf",
-      registration: "AB22 CDE",
-      price: 15995,
-      mileage: 42000,
-      fuel: "Petrol",
-      transmission: "Manual"
-    }
-  });
+  window.CarousWhatsAppEnquiry = {
+    ...window.CarousWhatsAppEnquiry,
+    subject: { vehicle: { label: "2022 Volkswagen Golf", make: "Volkswagen", model: "Golf", registration: "AB22 CDE", price: 15995, mileage: 42000, image: "/golf.jpg" } }
+  };
+  window.CarousWhatsAppEnquiry.setSubject?.(window.CarousWhatsAppEnquiry.subject);
 </script>
 ```
 
-Clear vehicle context when leaving a detail page:
+`setSubject(null)` when leaving the page. `window.CarousConnect.setVehicle(car)` does the same for just the car.
+
+## Opening It From A Button
 
 ```html
-<script>
-  window.CarousWhatsAppEnquiry?.setSubject?.(null);
-</script>
+<button type="button" onclick="CarousConnect.open('drive')">Book a test drive</button>
 ```
 
-## Production Notes
+Screens: `home`, `chat`, `whatsapp`, `call`, `drive`, `px`. `CarousConnect.close()` minimises it. While the older widget is showing, these do nothing.
 
-- Use a versioned URL such as `/widgets/whatsapp-enquiry/v0/whatsapp-enquiry.js` for stable production rollouts.
-- Use `/widgets/whatsapp-enquiry/latest/whatsapp-enquiry.js` only for local testing or controlled preview environments.
-- Publish updated local bundles with `pnpm widgets:publish` from the monorepo root.
+## Statistics
+
+When the page has a `dataLayer` (Google Tag Manager), it adds `{ event: "carous_connect", connect_action, connect_detail }` for: `open`, `lead` (with `chat`, `whatsapp`, `callback`, `drive`, `px` or `photos`), `whatsapp` and `call`. Nothing the buyer typed is ever included.
+
+## Content Security Policy
+
+If the website has one, allow `widgets.carous.co.uk` in `script-src` and `img-src`, `api.carous.co.uk` in `connect-src` and `img-src`, and `blob:` in `img-src`.

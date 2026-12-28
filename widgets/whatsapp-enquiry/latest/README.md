@@ -24,7 +24,7 @@ What the dealer chose in the DMS (Website > Contact widget) always wins. For the
 | Opening hours | The dealer's saved hours | `openingHoursSpecification` or `openingHours` in the page's structured data |
 | Privacy page | The first link on the page with "privacy" in its address | |
 
-Text is darkened or lightened when it couldn't be read on those colours.
+Text on the main colour is always white, so a colour such as orange is made deeper until that reads well. A very light one (yellow, amber) never sits behind text: bars and buttons are dark, and the colour is used for icons and lines. Other text is darkened or lightened when it couldn't be read.
 
 ## The Older WhatsApp Widget
 
@@ -34,7 +34,7 @@ Text is darkened or lightened when it couldn't be read on those colours.
 - `data-business-type="autoparts"` is set
 - the dealer isn't switched over yet, or our API can't be reached
 
-Dealers are switched over by the API, with `CONNECT_ROLLOUT` in its `.env`: a list of dealer ids, `all`, or `off` to put everybody back on the older widget within minutes. The attributes of the older widget are in `packages/whatsapp-enquiry/README.md`.
+Carous switches a dealer over in the DMS: Dealers > the dealer > Features > Contact widget. `CONNECT_ROLLOUT` in the API's `.env` is only for everybody at once: `all`, or `off` to put everybody back on the older widget within minutes. The attributes of the older widget are in `packages/whatsapp-enquiry/README.md`.
 
 ## The Car On The Page
 
@@ -66,4 +66,4 @@ When the page has a `dataLayer` (Google Tag Manager), it adds `{ event: "carous_
 
 ## Content Security Policy
 
-If the website has one, allow `widgets.carous.co.uk` in `script-src` and `img-src`, `api.carous.co.uk` in `connect-src` and `img-src`, and `blob:` in `img-src`.
+If the website has one, allow `widgets.carous.co.uk` in `script-src` and `img-src`, `api.carous.co.uk` in `connect-src`, and `cdn.carous.co.uk` (photos in the chat) and `blob:` in `img-src`.

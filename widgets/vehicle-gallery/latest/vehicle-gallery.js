@@ -373,11 +373,19 @@ Error generating stack: `+a.message+`
     border-radius: 14px;
 }
 
+/* The same height as the photos that replace it, so the page doesn't jump. */
 .vehicle-gallery-skeleton {
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 4 / 3;
     border-radius: 12px;
     overflow: hidden;
     background: var(--vg-panel);
+}
+
+@media (min-width: 901px) {
+    .vehicle-gallery-card.is-template-grid .vehicle-gallery-skeleton {
+        aspect-ratio: auto;
+        height: calc(clamp(320px, 38vw, 520px) + 4px);
+    }
 }
 
 .vehicle-skeleton {
